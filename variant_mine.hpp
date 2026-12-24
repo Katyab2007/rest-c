@@ -11,12 +11,16 @@ namespace TaskVariant {
     struct Input {
         double average_salary; // средний заработок
         int work_experience;   // трудовой стаж
+        int period_days;         // период ( daily_budget)
+        double marketing_spend;  // затраты ( daily_budget)
+
     };
 
     struct Output {
         std::string benefit_amount;   // размер пособия
         std::string payment_period;   // период выплаты
         std::string benefit_type;     // тип пособия
+        std::string daily_budget; 
     };
 
     // 2. parse — разбор JSON-тела
@@ -32,6 +36,8 @@ namespace TaskVariant {
         try {
             in.average_salary = std::stod(get_val("средний_заработок"));
             in.work_experience = std::stoi(get_val("трудовой_стаж"));
+            in.period_days = std::stoi(get_val("period_days"));
+            in.marketing_spend = std::stod(get_val("marketing_spend"));
         }
         catch (...) {
             in.average_salary = 0.0; in.work_experience = 0;
@@ -85,11 +91,19 @@ namespace TaskVariant {
         out.payment_period = "Период выплаты: " + std::to_string(months) + " месяцев";
         out.benefit_type = "Тип: " + type;
 
+        double daily = (in.period_days > 0) ? (in.marketing_spend / in.period_days) : 0.0;
+        std::ostringstream oss2;
+        oss2 << std::fixed << std::setprecision(2) << daily;
+        out.daily_budget = "Дневной бюджет: " + oss2.str() + " руб.";
+
         return out;
     }
 
     // 5. to_json — формирование JSON-ответа
     inline std::string to_json(const Output& out) {
-        return "{\"размер_пособия\":\"" + out.benefit_amount + "\", \"период_выплаты\":\"" + out.payment_period + "\", \"тип_пособия\":\"" + out.benefit_type + "\"}";
+        return "{\"размер_пособия\":\"" + out.benefit_amount +
+            "\", \"период_выплаты\":\"" + out.payment_period +
+            "\", \"тип_пособия\":\"" + out.benefit_type +
+            "\", \"daily_budget\":\"" + out.daily_budget + "\"}";
     }
 }
